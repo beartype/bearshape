@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly, so new beartype prereleases are tested even without bearshape pushes.
+    - cron: "0 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -13,6 +16,157 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
+env:
+  UV_TORCH_BACKEND: cpu
+
 jobs:
-  validate:
-    uses: ./.github/workflows/validate.yml
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+      - run: uv run --locked --only-group dev prek run -a
+      - run: uv run --locked --only-group dev prek run actionlint -a --stage manual
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - { os: macos-latest, python: "3.11" }
+          - { os: macos-latest, python: "3.14" }
+          - { os: windows-latest, python: "3.11" }
+          - { os: windows-latest, python: "3.14" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --locked --no-default-groups --group optional --group test
+      - run: uv run --no-sync python tools/validate_runtime.py cpu
+      - run: >-
+          uv run --no-sync pytest tests/ --ignore=tests/test_typecheck.py -n 4
+          --cov=bearshape --cov-branch --cov-report=term-missing:skip-covered
+          --cov-fail-under=90
+
+  beartype-prerelease:
+    # Plum-style canary for beartype release candidates (#62). It installs the
+    # newest beartype, prerelease or not, over the locked environment.
+    name: test (beartype prerelease, 3.14)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+          python-version: "3.14"
+          enable-cache: true
+      - run: uv sync --locked --no-default-groups --group optional --group test
+      - run: uv pip install --upgrade --pre beartype
+      - run: uv run --no-sync python -c "import beartype; print('beartype', beartype.__version__)"
+      - run: uv run --no-sync pytest tests/ --ignore=tests/test_typecheck.py -n 4
+
+  checkers:
+    name: checkers (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --locked --no-default-groups --group optional --group static --group test
+      - run: uv run --no-sync pytest tests/test_typecheck.py -v
+
+  compatibility:
+    name: compatibility (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - py311-bt0231-numpy22
+          - py311-bt0231-jax05
+          - py311-bt0231-torch26
+          - py311-bt0231-optree014
+          - py313-bt0231-numpy24
+          - py313-bt0231-jax09
+          - py313-bt0231-torch210
+          - py313-bt0231-optree019
+          - py313-bt0231-type-pyright1408
+          - py313-bt0231-type-mypy119
+          - py313-bt0231-type-ty
+          - py313-bt0231-type-pyrefly
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+          enable-cache: true
+      - run: uv run --locked --only-group test tox run -e "${{ matrix.environment }}"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+          python-version: "3.14"
+      - run: uv run --locked --only-group docs zensical build --clean
+      - run: uv run --locked --only-group docs python tools/check_docs.py
+      - run: uv sync --locked --no-default-groups --group optional --group notebook
+      - run: uv run --no-sync python tools/check_notebook.py
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.0"
+      - run: uv build
+      - name: Smoke-test the wheel without optional backends
+        run: |
+          uv venv --python 3.11 .smoke
+          uv pip install --python .smoke/bin/python dist/*.whl
+          .smoke/bin/python -I -c "import bearshape, sys; assert 'numpy' not in sys.modules; print('bearshape', bearshape.__version__)"
+
+  # The one status check to require on main. It succeeds only when every job
+  # above succeeded, so branch rules never need to list matrix job names.
+  check:
+    if: always()
+    needs:
+      [quality, test, beartype-prerelease, checkers, compatibility, docs, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          results = json.loads(os.environ["RESULTS"])
+          failed = {name: job["result"] for name, job in results.items() if job["result"] != "success"}
+          if failed:
+              raise SystemExit(f"CI jobs did not succeed: {failed}")
+          print("All CI jobs succeeded")
+          PY

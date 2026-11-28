@@ -521,8 +521,8 @@ Powered by <a href="https://github.com/beartype/beartype" class="beartype-link">
 </p>
 
 <p class="hero__powered">
-Development candidate 0.1.0rc1 · Python 3.11–3.14 ·
-<a href="features/composition/">Unreleased: union integration pending</a>
+bearshape 0.1.0 · Python 3.11–3.14 ·
+<a href="features/composition/">Known limitations</a>
 </p>
 
 <div class="hero__actions">

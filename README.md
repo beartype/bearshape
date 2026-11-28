@@ -2,10 +2,13 @@
 
 [![Python 3.11-3.14](https://raw.githubusercontent.com/beartype/bearshape/main/docs/assets/images/python_versions_badge.svg)](https://www.python.org/)
 [![Docs](https://img.shields.io/badge/docs-live-526CFE?style=flat-square&logo=readthedocs&logoColor=white&labelColor=1F2937)](https://beartype.github.io/bearshape/)
+[![CI](https://github.com/beartype/bearshape/actions/workflows/ci.yml/badge.svg)](https://github.com/beartype/bearshape/actions/workflows/ci.yml)
 
 Runtime shape and dtype checking for NumPy, JAX, PyTorch, CuPy, and
 tree-structured containers, powered by
 [beartype](https://github.com/beartype/beartype).
+
+[Read the documentation](https://beartype.github.io/bearshape/).
 
 ```python
 from beartype import beartype
@@ -23,28 +26,22 @@ bearshape turns annotations such as `F32[N, C]`, `F32Like[~B, C]`,
 Named dimensions are shared within a function call, so mismatched shapes fail at
 the boundary instead of later in array code.
 
-## Installation and candidate status
+## Installation
 
-These docs describe the **unpublished 0.1.0rc1 candidate**, requiring Python
-**3.11+** (tested on 3.11–3.14) and beartype **0.23.1**. `pip install bearshape`
-currently installs the older
-[PyPI release](https://pypi.org/project/bearshape/). To try the candidate from a
-checkout in a Python 3.11+ virtual environment:
+bearshape requires Python **3.11+** (tested on 3.11–3.14) and beartype
+**0.23.1** or a later 0.23.x release:
 
 ```bash
-python -m pip install . numpy "beartype==0.23.1"
+python -m pip install bearshape numpy
 ```
 
 Install your backend explicitly; the root import loads none. See the
-[installation guide](https://github.com/beartype/bearshape/blob/main/docs/getting-started/installation.md)
-for checkout, uv, JAX, Torch, CuPy and OpTree instructions.
+[installation guide](https://beartype.github.io/bearshape/getting-started/installation/)
+for uv, JAX, Torch, CuPy and OpTree instructions.
 
-**Release is blocked by native composite-union rollback in beartype 0.23.1.** A
-failed union alternative can leave dimension bindings that reject a later valid
-alternative. `check` and `check_context` do not fix that boundary. See
-[composition and limitations](https://github.com/beartype/bearshape/blob/main/docs/features/composition.md)
-for a reproducer and the distinction between normal checks and the unshipped
-upstream proposal.
+**Known limitation:** named dimensions bound inside a union alternative that
+fails can leak into later checks of the same call. See
+[composition and limitations](https://beartype.github.io/bearshape/features/composition/).
 
 ## What It Checks
 
@@ -83,7 +80,6 @@ uv run --locked pytest tests/test_typecheck.py -q
 
 Use uv 0.13.0. See
 [CONTRIBUTING.md](https://github.com/beartype/bearshape/blob/main/CONTRIBUTING.md)
-for setup, focused PRs, regression expectations, review and artifact validation.
-CuPy runtime tests require CUDA hardware. The
+for setup and the release process. CuPy runtime tests require CUDA hardware. The
 [static typing guide](https://github.com/beartype/bearshape/blob/main/docs/features/static-typing.md)
 distinguishes checker-supported annotations from runtime-only shape expressions.
