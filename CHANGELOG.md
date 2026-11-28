@@ -79,8 +79,8 @@ later checks of the same call; see
 - Test against the newest beartype prerelease on every PR and weekly.
 - Release by pushing a `v<version>` tag: the workflow creates the GitHub Release
     and publishes to PyPI with trusted publishing. Docs deploy on tags.
-- Pin GitHub Actions to major-version tags and remove the ExecPlan, evidence and
-    upstream-proposal tooling.
+- Pin GitHub Actions to release tags instead of SHAs, and remove the ExecPlan,
+    evidence and upstream-proposal tooling.
 
 ### Maintenance
 
