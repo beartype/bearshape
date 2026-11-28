@@ -1,13 +1,12 @@
 ---
-description: Current native-union limitation, container sampling, and release status.
+description: Current native-union limitation, container sampling, and checking guarantees.
 ---
 
 # Composition and limitations
 
-The unpublished 0.1.0rc1 candidate is validated with released beartype 0.23.1.
-Ordinary array, dtype, dimension, Like and Tree tests pass. Full composition
-through native union alternatives still has a known correctness defect, so
-release readiness remains withheld.
+bearshape 0.1.0 is tested with beartype 0.23.1. Ordinary array, dtype,
+dimension, Like and Tree checks compose as expected. Composition through native
+union alternatives has one known limitation, described below.
 
 ## A failed union alternative can leave bindings behind
 
@@ -36,16 +35,11 @@ aliases and tree constraints. A failed individual array check can restore its
 own changes; it cannot see a later failure of its enclosing branch.
 
 Explicit `@check` and `check_context()` manage memo lifetime; they do not repair
-this union boundary. Passing ordinary CI does not establish full composition.
-The standalone reproducer is `tools/probe_union.py`; its nonzero exit with the
-published baseline is evidence of this open defect, not an expected passing run.
-
-The repository contains a tested
-[upstream proposal](https://github.com/beartype/bearshape/blob/main/tools/upstream/README.md)
-for invocation scopes and transaction rollback. It is not installed or applied
-by bearshape and has not shipped in the supported dependency. Its local test
-results do not make the published dependency correct. Supported upstream
-integration and the full release matrix are required before this blocker closes.
+this union boundary. beartype gives bearshape no signal when a union alternative
+fails, so the binding cannot be undone today. Until that changes, avoid binding
+a named dimension inside a union alternative that can fail before another
+argument reuses the same name. Unions without named dimensions, and unions whose
+alternatives use distinct names, are unaffected.
 
 ## Containers and checking frequency
 

@@ -1,16 +1,13 @@
 # Problem and change
 
-Describe the concrete problem and the resulting behavior. Link the issue and
-ExecPlan when applicable. List any dependency on another PR.
+Describe the problem and the resulting behavior. Link the issue, and any PR this
+depends on.
 
 ## Validation
 
-Give the relevant commands and results, including positive/negative examples and
-checker inference when the public API changes. Distinguish local validation from
-hosted checks, and explain skips or remaining limitations.
+List the commands you ran and their results. Explain skips or remaining
+limitations.
 
-## Documentation and compatibility
+## Documentation
 
-Identify updated guides, examples and changelog entries, or explain why none are
-needed. Note public-contract, dependency or artifact changes. Merge approval is
-separate from release or deployment approval.
+List updated guides, examples and changelog entries, or say why none are needed.

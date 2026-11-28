@@ -9,10 +9,10 @@ description: Write your first shape-checked function and learn the core executio
 This page uses NumPy for concreteness, but the same shape language works across
 `bearshape.jax`, `bearshape.torch`, and `bearshape.cupy`.
 
-First follow the [candidate installation instructions](installation.md).
-Examples marked `Raises` deliberately fail; run those calls separately to see
-the validation error. The [composition guide](../features/composition.md)
-explains the known union limitation in the current dependency.
+First follow the [installation instructions](installation.md). Examples marked
+`Raises` deliberately fail; run those calls separately to see the validation
+error. The [composition guide](../features/composition.md) explains the known
+union limitation in the current dependency.
 
 ## 1. Start with standard `@beartype`
 

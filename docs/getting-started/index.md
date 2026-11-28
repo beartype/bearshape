@@ -15,8 +15,7 @@ the memo helpers. Backend modules such as `bearshape.numpy`, `bearshape.jax`,
 `bearshape.torch`, and `bearshape.cupy` add concrete array aliases once you
 install those dependencies.
 
-These pages describe the unpublished 0.1.0rc1 candidate. Start with the
-[installation guide](installation.md) to select the intended revision and read
+Start with the [installation guide](installation.md) and read
 [composition and limitations](../features/composition.md) before relying on
 native union alternatives. For changes to bearshape itself, use the
 [contributor guide](https://github.com/beartype/bearshape/blob/main/CONTRIBUTING.md).

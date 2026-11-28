@@ -45,7 +45,6 @@ nav = [
     "examples/index.md",
   ]},
   { "Maintainers" = [
-    "maintainers/production-readiness.md",
     "maintainers/releasing.md",
   ]},
 ]

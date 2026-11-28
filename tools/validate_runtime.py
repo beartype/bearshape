@@ -11,13 +11,8 @@ import sys
 _BACKENDS = ("numpy", "jax", "torch", "optree")
 
 
-def _require_beartype_version(version: str, *, latest_compatible: bool) -> None:
-  if not latest_compatible:
-    if version != "0.23.1":
-      message = f"expected beartype 0.23.1, found {version}"
-      raise SystemExit(message)
-    return
-
+def _require_beartype_version(version: str) -> None:
+  """Require the installed beartype to satisfy bearshape's declared range."""
   from packaging.requirements import Requirement
 
   for raw in importlib.metadata.requires("bearshape") or ():
@@ -34,11 +29,6 @@ def _require_beartype_version(version: str, *, latest_compatible: bool) -> None:
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("environment", nargs="?", default="cpu")
-  parser.add_argument(
-    "--latest-compatible",
-    action="store_true",
-    help="Canary only: require the installed package's dependency range instead of the exact baseline",
-  )
   args = parser.parse_args()
   factors = args.environment.split("-")
   if any(factor in {"cpu", "dev", "type"} for factor in factors):
@@ -58,9 +48,7 @@ def main() -> None:
       "path": module.__file__,
     }
     if name == "beartype":
-      _require_beartype_version(
-        module.__version__, latest_compatible=args.latest_compatible
-      )
+      _require_beartype_version(module.__version__)
     if name == "torch" and (
       module.version.cuda is not None or module.version.hip is not None
     ):

@@ -15,8 +15,8 @@ bearshape layers several pieces together:
 
 ## Guides
 
-- **[Composition and limitations](composition.md)** — The native-union release
-    blocker, container sampling and what the current candidate establishes.
+- **[Composition and limitations](composition.md)** — The native-union
+    limitation, container sampling and checking guarantees.
 
 - **[Framework transformations](frameworks.md)** — JAX tracing and Torch
     compiler boundaries.
